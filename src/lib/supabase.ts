@@ -49,6 +49,7 @@ export interface Subscription {
   status: SubStatus;
   trial_end: string;
   current_period_end: string | null;
+  early_access: boolean;
 }
 export interface Category {
   id: number;
@@ -103,7 +104,7 @@ export async function loadAccount() {
       .single(),
     supabase
       .from("subscriptions")
-      .select("restaurant_id, plan_id, status, trial_end, current_period_end")
+      .select("restaurant_id, plan_id, status, trial_end, current_period_end, early_access")
       .eq("restaurant_id", staff.restaurant_id)
       .maybeSingle(),
     supabase.from("menu_items").select("id", { count: "exact", head: true }).eq("restaurant_id", staff.restaurant_id),

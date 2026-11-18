@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -19,7 +19,6 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
-import { supabase, naira, type Plan } from "@/lib/supabase";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,18 +41,6 @@ const reveal = {
   transition: { duration: 0.55, ease: "easeOut" as const },
 };
 
-const featureLabels: Record<string, string> = {
-  ai_analysis: "AI-powered business analysis",
-  ai_chatbot: "AI restaurant assistant",
-  analytics: "Restaurant analytics",
-  advanced_analytics: "Advanced analytics",
-  customer_tracking: "Live customer order tracking",
-  qr_ordering: "QR table ordering",
-  staff_management: "Staff management",
-  menu_management: "Menu management",
-  kitchen_display: "Kitchen order workflow",
-};
-
 function BrandMark({ small = false }: { small?: boolean }) {
   return (
     <img
@@ -66,17 +53,7 @@ function BrandMark({ small = false }: { small?: boolean }) {
 }
 
 function Landing() {
-  const [plans, setPlans] = useState<Plan[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    supabase
-      .from("subscription_plans")
-      .select("id, code, name, description, monthly_price_kobo, features, limits, display_order")
-      .eq("is_active", true)
-      .order("display_order")
-      .then(({ data }) => setPlans((data as Plan[]) ?? []));
-  }, []);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -330,7 +307,7 @@ function Landing() {
               <span className="mw-kicker">INSIGHTS, NOT JUST ORDERS</span>
               <h2 className="mw-section-title">Every order tells you <span className="mw-highlight">something.</span></h2>
               <p className="mw-section-copy">Menu-Wave turns everyday restaurant activity into information owners can actually use—what sells, when customers order, how revenue is moving and where operations can improve.</p>
-              <div className="mt-7 flex items-center gap-3 rounded-2xl border border-[#e8ded3] bg-white/70 p-4 text-sm font-semibold text-[#5e5751]"><BarChart3 size={20} className="text-[#d94335]" /> Growth and Pro plans unlock deeper analysis as your restaurant grows.</div>
+              <div className="mt-7 flex items-center gap-3 rounded-2xl border border-[#e8ded3] bg-white/70 p-4 text-sm font-semibold text-[#5e5751]"><BarChart3 size={20} className="text-[#d94335]" /> Deeper analytics and AI-powered restaurant intelligence are part of what we’re building next.</div>
             </motion.div>
           </div>
         </section>
@@ -338,29 +315,20 @@ function Landing() {
         <section id="pricing" className="mw-section bg-white">
           <div className="mw-shell">
             <motion.div {...reveal} className="mx-auto max-w-3xl text-center">
-              <span className="mw-kicker">SIMPLE MONTHLY PRICING</span>
-              <h2 className="mw-section-title">Start simple. <span className="mw-highlight">Grow when you're ready.</span></h2>
-              <p className="mw-section-copy mx-auto">Every plan starts with a 14-day free trial. Choose the level that fits your restaurant today.</p>
+              <span className="mw-kicker">EARLY ACCESS</span>
+              <h2 className="mw-section-title">Use Menu-Wave <span className="mw-highlight">free for now.</span></h2>
+              <p className="mw-section-copy mx-auto">Menu-Wave is still in active development. We’re opening it to real restaurants now so we can learn, improve and build the right features with you.</p>
             </motion.div>
-
-            <div className="mt-12 grid gap-5 lg:grid-cols-3">
-              {plans.length === 0
-                ? [0, 1, 2].map((i) => <div key={i} className="h-[390px] animate-pulse rounded-[28px] bg-[#f5f0eb]" />)
-                : plans.map((p, i) => {
-                    const featured = p.code === "growth";
-                    const enabled = Object.entries(p.features ?? {}).filter(([, value]) => Boolean(value)).slice(0, 6);
-                    return (
-                      <motion.div {...reveal} transition={{ ...reveal.transition, delay: i * 0.07 }} key={p.id} className={`mw-price-card ${featured ? "mw-price-card-featured" : ""}`}>
-                        {featured && <span className="mw-recommended">MOST POPULAR</span>}
-                        <div className="flex items-start justify-between gap-3"><div><h3>{p.name}</h3><p>{p.description}</p></div><span className="mw-plan-dot" /></div>
-                        <div className="mt-7"><span className="mw-price">{naira(p.monthly_price_kobo / 100)}</span><span className="text-sm font-semibold text-[#817a73]"> / month</span></div>
-                        <p className="mt-2 text-xs font-semibold text-[#8c847d]">Up to {Number(p.limits?.menu_items ?? 0)} menu items · {Number(p.limits?.tables ?? 0)} tables</p>
-                        <Link to="/register" className={`mw-button mt-7 w-full justify-center ${featured ? "mw-button-primary" : "mw-button-soft"}`}>Start 14-day trial <ArrowRight size={16} /></Link>
-                        <div className="mt-7 space-y-3">{enabled.map(([feature]) => <div key={feature} className="flex items-start gap-2.5 text-sm font-medium text-[#5f5954]"><span className="mt-0.5 rounded-full bg-[#fff0e9] p-0.5 text-[#d94335]"><Check size={12} /></span><span className="capitalize">{featureLabels[feature] ?? feature.replaceAll("_", " ")}</span></div>)}</div>
-                      </motion.div>
-                    );
-                  })}
-            </div>
+            <motion.div {...reveal} className="mx-auto mt-10 max-w-2xl mw-price-card mw-price-card-featured">
+              <span className="mw-recommended">FREE EARLY ACCESS</span>
+              <div className="text-center"><h3>Start using Menu-Wave today</h3><p className="mt-2">No card. No payment. We’ll let you know before paid subscriptions begin.</p></div>
+              <div className="mt-7 text-center"><span className="mw-price">FREE</span><span className="text-sm font-semibold text-[#817a73]"> for now</span></div>
+              <div className="mx-auto mt-7 grid max-w-lg gap-3 sm:grid-cols-2">
+                {["QR table ordering","Live order tracking","Cashier dashboard","Kitchen workflow","Call Waiter","Restaurant analytics"].map((feature)=><div key={feature} className="flex items-start gap-2.5 text-sm font-medium text-[#5f5954]"><span className="mt-0.5 rounded-full bg-[#fff0e9] p-0.5 text-[#d94335]"><Check size={12}/></span><span>{feature}</span></div>)}
+              </div>
+              <div className="mt-7 rounded-2xl bg-[#f8f5f1] p-4 text-center text-sm leading-6 text-[#6b645e]">More is coming — including table games and leaderboards, deeper insights and AI-powered restaurant intelligence.</div>
+              <Link to="/register" className="mw-button mw-button-primary mt-7 w-full justify-center">Join Early Access <ArrowRight size={16}/></Link>
+            </motion.div>
           </div>
         </section>
 
@@ -370,7 +338,7 @@ function Landing() {
             <div className="relative z-10 mx-auto max-w-3xl text-center">
               <span className="mw-kicker mw-kicker-dark">READY WHEN YOU ARE</span>
               <h2 className="mt-5 text-4xl font-black tracking-[-.045em] text-white sm:text-5xl">Ready for a <span className="text-[#f2b84b]">smoother restaurant?</span></h2>
-              <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-white/60">Set up your restaurant, choose a plan and start your 14-day trial. No card required.</p>
+              <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-white/60">Set up your restaurant and start using Menu-Wave free during early access. No card required.</p>
               <Link to="/register" className="mw-button mw-button-gold mw-button-lg mt-8">Set up my restaurant <ArrowRight size={18} /></Link>
             </div>
           </div>
@@ -381,7 +349,7 @@ function Landing() {
         <div className="mw-shell flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5"><BrandMark small /><span className="font-black tracking-tight">Menu-Wave</span></div>
           <p className="text-sm text-[#827a74]">A smoother flow for restaurants and their customers.</p>
-          <div className="flex gap-5 text-sm font-semibold text-[#6b645e]"><a href="#pricing">Pricing</a><Link to="/login">Sign in</Link></div>
+          <div className="flex gap-5 text-sm font-semibold text-[#6b645e]"><a href="#pricing">Early access</a><Link to="/login">Sign in</Link></div>
         </div>
       </footer>
     </div>
